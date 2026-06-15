@@ -42,6 +42,15 @@ COPY modeling/transformers/ /workspace/tilegym-hf-bench/
 RUN uv sync --locked && \
     mkdir -p /workspace/.cache/huggingface/hub /logs
 
+# Install tilegym wheel + torch into system Python for CI test-ops / test-benchmark.
+# The uv env above is for tilegym-hf-bench only and is not used by the CI test runner.
+COPY requirements.txt /tmp/requirements.txt
+COPY wheel/*.whl /tmp/
+RUN pip install --no-cache-dir torch==2.9.1 --index-url https://download.pytorch.org/whl/cu130 && \
+    pip install --no-cache-dir -r /tmp/requirements.txt && \
+    pip install --no-cache-dir --no-deps /tmp/*.whl && \
+    rm -f /tmp/*.whl /tmp/requirements.txt
+
 FROM wheel AS source
 
 COPY . /workspace/tilegym/
